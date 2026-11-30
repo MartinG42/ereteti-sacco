@@ -2,42 +2,47 @@
 $page_title = 'Apply for membership';
 include 'includes/header.php';
 ?>
+        <main>
+            <p>
+                Any dairy farmer within reach of one of our three routes may apply to join Ereteti. You will need your national ID number and a phone we can reach you on. Once your membership number is issued you may deliver from that day, and you are paid once a month for the litres we accept.
+            </p>
+            <form action="process-register.php" method="post">
+                <fieldset>
+                    <legend>Your details</legend>
 
-<main>
-  <section>
-    <h2>Apply to join</h2>
-    <p>New members should bring a national ID and a bank account. Once approved, your membership number is issued and you may deliver from the day it is issued.</p>
-  </section>
+                    <label for = "first-name">First name</label>
+                    <input type = "text" id="first-name" name = "first_name" required>
 
-  <section>
-    <h2>Membership form</h2>
-    <form action="process-register.php" method="post">
-      <p>
-        <label for="first-name">First name</label><br>
-        <input id="first-name" name="first_name" type="text" required>
-      </p>
-      <p>
-        <label for="last-name">Last name</label><br>
-        <input id="last-name" name="last_name" type="text" required>
-      </p>
-      <p>
-        <label for="phone">Phone number</label><br>
-        <input id="phone" name="phone" type="tel" required>
-      </p>
-      <p>
-        <label for="route">Preferred route</label><br>
-        <select id="route" name="route">
-          <option value="">Choose a route</option>
-          <option value="1">Kiserian</option>
-          <option value="2">Ngong</option>
-          <option value="3">Rongai</option>
-        </select>
-      </p>
-      <p>
-        <button type="submit">Submit application</button>
-      </p>
-    </form>
-  </section>
-</main>
+                    <label for = "last-name">Last name</label>
+                    <input type = "text" id = "last-name" name = "last_name" required>
 
+                    <label for = "national-id">National ID </label>
+                    <input type = "text" id = "national-id" name = "national_id" required>
+
+                    <label for = "phone">Phone number</label>
+                    <input type = "tel" id = "phone" name = "phone"
+                    pattern = "07[0-9]{8}"
+                    title = "Ten digits, starting 07"
+                    placeholder = "07XXXXXXXX" required>
+                </fieldset>
+                <fieldset>
+                    <legend>Your route</legend>
+
+                    <label for = "route">Route</label>
+                    <select id = "route" name = "route" required>
+                        <option value = "">Choose a route</option>
+                        <option value = "1">Kiserian route</option>
+                        <option value = "2">Ngong route</option>
+                        <option value = "3">Rongai route</option>
+                    </select>
+                    <label for = "date-joined">Date of joining</label>
+                    <input type = "date" id = "date-joined" name = "date_joined" required>
+                </fieldset>
+                    <label for = "rules">
+                        <input type = "checkbox" id = "rules" name = "rules" required>
+                        I accept the sacco's rules
+                    </label>
+                    <button type = "submit">Apply to join</button>
+            </form>
+        </main>
 <?php include 'includes/footer.php'; ?>

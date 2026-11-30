@@ -1,0 +1,108 @@
+* {
+    box-sizing: border-box;
+}
+body{
+    margin:0;
+    background : #d7d7da;
+    color : #257b86;
+    line-height: 1.5;
+    /*font faces*/
+
+}
+
+h1,h2 {
+  font-family: "Source Serif 4", serif;
+  
+  font-weight: 600;
+ 
+}
+body{
+    font-family: "Source Sans 3", sans-serif;
+
+}
+
+
+header{
+    background: #1F6F3E;
+    color: #f7f3E8;
+}
+nav{
+    background: black;
+}
+nav a{
+    color: #1F6F3E;
+}
+a{
+   color: #1F6F3E; 
+}
+header, main,aside, footer{
+    padding:1rem;/*a relative unit of measurement that is based on the font size of the root element (usually the <html> element)*/
+}
+img{
+    max-width: 100%;
+    height:auto;
+}
+
+/*flexbox - organizing element along an axis - menu "s"*/
+nav ul {
+    display: flex;
+    flex-wrap:wrap;
+    gap: 0.25rem 1.5rem;
+    list-style: none;
+    margin: 0;
+    padding: 0.5rem 1rem;
+}
+nav{
+    position: sticky;
+    top: 0;
+}
+
+body{
+    display: grid;
+    grid-template-columns:minmax(0,1fr) 18rem;
+    grid-template-areas:
+    "header header"
+    "nav nav"
+    "main aside"
+    "footer footer";
+
+}
+header { grid-area: header; }
+nav { grid-area: nav; }
+main { grid-area: main; }
+aside { grid-area: aside; }
+footer { grid-area: footer; }
+
+.message {
+  color: #B3261E;
+  min-height: 1.5em;
+  margin: 0.25rem 0 0.75rem;
+}
+
+input.invalid {
+  border: 2px solid #B3261E;
+}
+
+.route-card[hidden] {
+  display: none;
+}
+
+#route-search {
+  width: min(100%, 22rem);
+  margin-bottom: 1rem;
+  padding: 0.5rem;
+}
+
+form {
+  max-width: 32rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}

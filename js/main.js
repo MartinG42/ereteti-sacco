@@ -1,121 +1,136 @@
 const litres = document.querySelector('#litres');
 const litresMessage = document.querySelector('#litres-message');
-
-console.log(litres);
-console.log(litresMessage);    
-console.log(document);
-
-function checkLitres() {
-const amount = Number(litres.value);
-
-if (litres.value === '') {
-litresMessage.textContent = '';
-litres.classList.remove('invalid');
-} 
-else if (amount <= 0) {
-litresMessage.textContent = 'Litres must be more than 0.';
-litres.classList.add('invalid');
-}
-else if (amount > 60) {
-litresMessage.textContent =
-'Over 60 litres in one session. Check the reading.';
-litres.classList.add('invalid');
-} 
-else {
-litresMessage.textContent = '';
-litres.classList.remove('invalid');
-}
-}
-
-if (litres) {
-litres.addEventListener('input', checkLitres);
- }
-
 const member = document.querySelector('#member');
 const memberMessage = document.querySelector('#member-message');
-const memberShape = /^ER-[0-9]{4}$/; 
-function checkMember() {
-const typed = member.value.trim().toUpperCase();
-member.value = typed;
-
-if (memberShape.test(typed)) {
-memberMessage.textContent = '';
-member.classList.remove('invalid');
-} 
-
-else {
-memberMessage.textContent =
-'A member number looks like ER-0001.';
-member.classList.add('invalid');
-}
-}
-
-if (member) {
-    member.addEventListener('blur', checkMember);
-}
-
-const deliveryForm = document.querySelector('#delivery-form');
+const form = document.querySelector('#delivery-form');
 const formMessage = document.querySelector('#form-message');
+const routeSearch = document.querySelector('#route-search');
+const routeCards = document.querySelectorAll('.route-card');
+const acceptedTotal = document.querySelector('#accepted-total');
+const acceptedRows = document.querySelectorAll('#delivery-table tbody tr');
+const memberShape = /^ER-[0-9]{4}$/;
 
-function recordDelivery(event) {
-event.preventDefault();
-checkMember();
-checkLitres();
+function checkLitres() {
+  if (!litres || !litresMessage) {
+    return;
+  }
 
-if (member.classList.contains('invalid')) {
-member.focus();//fixes the problem of the form being submitted when the member number is invalid
-} 
-else if (litres.classList.contains('invalid')) {
-litres.focus();
-} 
-else {
-formMessage.textContent = 'Checked: ' + member.value + ', ' +
-litres.value + ' litres. Nothing is sent yet: ' +
-'that needs a server.';
+  const amount = Number(litres.value);
+
+  if (litres.value === '') {
+    litresMessage.textContent = '';
+    litres.classList.remove('invalid');
+  } else if (amount <= 0) {
+    litresMessage.textContent = 'Litres must be more than 0.';
+    litres.classList.add('invalid');
+  } else if (amount > 60) {
+    litresMessage.textContent = 'Over 60 litres in one session. Check the reading.';
+    litres.classList.add('invalid');
+  } else {
+    litresMessage.textContent = '';
+    litres.classList.remove('invalid');
+  }
 }
+
+if (litres && litresMessage) {
+  litres.addEventListener('input', checkLitres);
 }
 
-if (deliveryForm) {
-deliveryForm.addEventListener('submit', recordDelivery);
+function checkMember() {
+  if (!member || !memberMessage) {
+    return;
+  }
+
+  const typed = member.value.trim().toUpperCase();
+  member.value = typed;
+
+  if (memberShape.test(typed)) {
+    memberMessage.textContent = '';
+    member.classList.remove('invalid');
+  } else {
+    memberMessage.textContent = 'A member number looks like ER-0001.';
+    member.classList.add('invalid');
+  }
 }
 
-const search = document.querySelector('#route-search');
-const routeCount = document.querySelector('#route-count');
-const routeSections = document.querySelectorAll('main section');
+if (member && memberMessage) {
+  member.addEventListener('blur', checkMember);
+}
+
+function checkForm(event) {
+  if (!form) {
+    return;
+  }
+
+  checkMember();
+  checkLitres();
+
+  const memberIsInvalid = member && member.classList.contains('invalid');
+  const litresAreInvalid = litres && litres.classList.contains('invalid');
+  const memberMissing = member && member.value.trim() === '';
+  const litresMissing = litres && litres.value === '';
+
+  if (memberIsInvalid || litresAreInvalid || memberMissing || litresMissing) {
+    if (formMessage) {
+      formMessage.textContent = 'Please correct the highlighted fields.';
+    }
+    event.preventDefault();
+    return;
+  }
+
+  if (formMessage) {
+    formMessage.textContent = '';
+  }
+}
+
+if (form) {
+  form.addEventListener('submit', checkForm);
+}
 
 function filterRoutes() {
-const wanted = search.value.trim().toLowerCase();
-let shown = 0;
+  if (!routeSearch) {
+    return;
+  }
 
-for (const section of routeSections) {
-const words = section.textContent.toLowerCase();
-if (words.includes(wanted)) {
-section.hidden = false;
-shown = shown + 1;
-} else {
-section.hidden = true;
-}
-}
-routeCount.textContent =
-shown + ' of ' + routeSections.length + ' routes';
-}
-if (search) {
-search.addEventListener('input', filterRoutes);
+  const searchTerm = routeSearch.value.trim().toLowerCase();
+
+  routeCards.forEach((routeCard) => {
+    const routeText = routeCard.textContent.toLowerCase();
+    const matches = routeText.includes(searchTerm);
+    routeCard.hidden = !matches;
+  });
 }
 
-// ---- 5. deliveries.html: the accepted total
-const totalCell = document.querySelector('#accepted-total');
-
-if (totalCell) {
-const rows = document.querySelectorAll('tbody tr');
-let total = 0;
-
-for (const row of rows) {
-const cells = row.querySelectorAll('td');
-
-if (cells[4].textContent === 'Yes') {
-total = total + parseFloat(cells[3].textContent);
+if (routeSearch) {
+  routeSearch.addEventListener('input', filterRoutes);
 }
+
+function updateAcceptedTotal() {
+  if (!acceptedTotal || acceptedRows.length === 0) {
+    return;
+  }
+
+  let total = 0;
+
+  acceptedRows.forEach((row) => {
+    const acceptedCell = row.cells[4];
+    const litresCell = row.cells[3];
+
+    if (!acceptedCell || !litresCell) {
+      return;
+    }
+
+    const isAccepted = acceptedCell.textContent.trim().toLowerCase() === 'yes';
+    const litresValue = Number(litresCell.textContent.trim());
+
+    if (isAccepted && !Number.isNaN(litresValue)) {
+      total += litresValue;
+    }
+  });
+
+  acceptedTotal.textContent = total.toFixed(2);
 }
-totalCell.textContent = total.toFixed(2);
+
+if (acceptedTotal) {
+  updateAcceptedTotal();
 }
